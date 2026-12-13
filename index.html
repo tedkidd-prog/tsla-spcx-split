@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TSLA&ndash;SPCX split calculator</title>
+  <meta name="description" content="An interactive calculator for splitting money between Tesla (TSLA) and SpaceX (SPCX), based on Cern Basher's TSLA&ndash;SPCX split framework. A thinking framework, not investment advice.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231b3545%27/%3E%3Crect x=%276%27 y=%2713%27 width=%2711%27 height=%276%27 fill=%27%23b4232c%27/%3E%3Crect x=%2717%27 y=%2713%27 width=%279%27 height=%276%27 fill=%27%232f6f9f%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>TSLA&ndash;SPCX split calculator</h1>
+      <p>How much of a combined Tesla + SpaceX position to hold in each stock, using <a href="https://x.com/CernBasher/status/2131900425095774268" rel="noopener noreferrer">Cern Basher&rsquo;s TSLA&ndash;SPCX split framework</a>. Every input is a judgment you supply; the math only keeps them consistent.</p>
+      <span class="asof"><strong>A thinking framework, not investment advice.</strong> Framework by Cern Basher. Default prices are public closing prices as of December 11, 2026.</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <noscript><p class="error">This calculator needs JavaScript. Everything runs in your browser; nothing is sent anywhere.</p></noscript>
+
+      <section id="presets-section" aria-labelledby="presets-h">
+        <h2 id="presets-h">Start from a scenario</h2>
+        <p class="lede">Pick a preset, then adjust any input. All example values are illustrative, not forecasts.</p>
+        <div class="presets" id="presets" role="group" aria-label="Scenario presets"></div>
+        <p class="preset-note" id="preset-note"></p>
+      </section>
+
+      <div class="layout">
+        <section class="controls" aria-labelledby="inputs-h">
+          <h2 id="inputs-h">Your inputs</h2>
+
+          <fieldset>
+            <legend>Market prices</legend>
+            <div class="row two">
+              <label class="field">TSLA price P<sub>T</sub> ($)
+                <input type="number" id="PT" min="1" step="0.01" inputmode="decimal">
+              </label>
+              <label class="field">SPCX price P<sub>S</sub> ($)
+                <input type="number" id="PS" min="0.01" step="0.01" inputmode="decimal">
+              </label>
+            </div>
+            <p class="derived">Market ratio m = P<sub>T</sub> &divide; P<sub>S</sub> = <b id="m-out">&ndash;</b></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Will they merge within your horizon?</legend>
+            <div class="ctl" data-for="p">
+              <div class="ctl-head"><label for="p">Merger probability p(H)</label><output id="p-val" for="p"></output></div>
+              <input type="range" id="p" min="0" max="100" step="1">
+            </div>
+            <div class="ctl" data-for="r">
+              <div class="ctl-head"><label for="r">Expected exchange ratio E[r] <span class="hint">SPCX shares per TSLA share</span></label><output id="r-val" for="r"></output></div>
+              <input type="range" id="r" min="1.5" max="5.5" step="0.01">
+            </div>
+            <div class="ctl" data-for="sr">
+              <div class="ctl-head"><label for="sr">Uncertainty in the ratio &plusmn;&sigma;<sub>r</sub></label><output id="sr-val" for="sr"></output></div>
+              <input type="range" id="sr" min="0.05" max="1" step="0.01">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>If no merger: which stock is cheaper than it should be?</legend>
+            <p class="fs-note">Positive means you expect TSLA to outperform SPCX; negative favors SPCX. Each edge is relative to what prices already assume.</p>
+            <div class="ctl" data-for="dn">
+              <div class="ctl-head"><label for="dn">Near-term edge &Delta;<sub>near</sub></label><output id="dn-val" for="dn"></output></div>
+              <input type="range" id="dn" min="-50" max="50" step="1">
+            </div>
+            <div class="ctl" data-for="dl">
+              <div class="ctl-head"><label for="dl">Long-term edge &Delta;<sub>long</sub></label><output id="dl-val" for="dl"></output></div>
+              <input type="range" id="dl" min="-50" max="100" step="1">
+            </div>
+            <div class="ctl" data-for="h">
+              <div class="ctl-head"><label for="h">Horizon realization h(H) <span class="hint">share of the long-term thesis that plays out</span></label><output id="h-val" for="h"></output></div>
+              <input type="range" id="h" min="0" max="100" step="1">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Baseline, risk and confidence</legend>
+            <div class="ctl" data-for="w0">
+              <div class="ctl-head"><label for="w0">Baseline TSLA weight w<sub>0</sub></label><output id="w0-val" for="w0"></output></div>
+              <input type="range" id="w0" min="0" max="100" step="1">
+            </div>
+            <div class="ctl" data-for="sd">
+              <div class="ctl-head"><label for="sd">Standalone spread volatility &sigma;<sub>D</sub> <span class="hint">how much TSLA and SPCX diverge if no deal</span></label><output id="sd-val" for="sd"></output></div>
+              <input type="range" id="sd" min="15" max="80" step="1">
+            </div>
+            <div class="ctl" data-for="g">
+              <div class="ctl-head"><label for="g">Risk aversion &gamma;</label><output id="g-val" for="g"></output></div>
+              <input type="range" id="g" min="1" max="5" step="0.1">
+            </div>
+            <div class="ctl" data-for="k">
+              <div class="ctl-head"><label for="k">Confidence &kappa; <span class="hint">how far to trust your edge over the market</span></label><output id="k-val" for="k"></output></div>
+              <input type="range" id="k" min="0" max="100" step="1">
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="results" aria-labelledby="result-h" aria-live="polite">
+          <h2 id="result-h">Suggested split</h2>
+          <div class="headline">
+            <div class="big tsla"><b id="out-tsla">&ndash;</b><span>TSLA</span></div>
+            <div class="big spcx"><b id="out-spcx">&ndash;</b><span>SPCX</span></div>
+          </div>
+          <div class="splitbar" id="splitbar" role="img" aria-label="Suggested split">
+            <div class="seg tsla" id="bar-tsla"></div>
+            <div class="seg spcx" id="bar-spcx"></div>
+            <div class="baseline-mark" id="bar-base" title="Baseline"></div>
+          </div>
+          <div class="bar-legend"><span><i class="sw tsla"></i>TSLA</span><span><i class="sw spcx"></i>SPCX</span><span><i class="sw base"></i>Baseline w<sub>0</sub></span></div>
+
+          <div class="metrics">
+            <div class="metric"><b id="out-tilt">&ndash;</b><span>Tilt from baseline (percentage points)</span></div>
+            <div class="metric"><b id="out-mu">&ndash;</b><span>Expected edge &mu; (log, + favors TSLA)</span></div>
+            <div class="metric"><b id="out-sigma">&ndash;</b><span>Spread volatility &sigma;</span></div>
+            <div class="metric"><b id="out-m">&ndash;</b><span>Market ratio m today</span></div>
+          </div>
+          <p class="verdict" id="verdict"></p>
+
+          <h3>How the split changes with the market ratio</h3>
+          <p class="lede small">Suggested TSLA weight w* as today&rsquo;s price ratio m = P<sub>T</sub>/P<sub>S</sub> varies from 1.5 to 6.0, holding every other input fixed.</p>
+          <div class="chart-wrap"><svg id="chart" viewBox="0 0 640 340" role="img" aria-label="Suggested TSLA weight across market ratios"></svg></div>
+
+          <h3>Two-world breakdown</h3>
+          <div class="table-wrap">
+            <table id="breakdown">
+              <tbody>
+                <tr><th scope="row">Merger world edge &mu;<sub>M</sub> = ln(E[r] &divide; m)</th><td class="num" id="b-mum"></td></tr>
+                <tr><th scope="row">No-merger world edge &mu;<sub>N</sub> = &Delta;<sub>near</sub> + h &middot; &Delta;<sub>long</sub></th><td class="num" id="b-mun"></td></tr>
+                <tr><th scope="row">Blended edge &mu; = p &middot; &mu;<sub>M</sub> + (1 &minus; p) &middot; &mu;<sub>N</sub></th><td class="num" id="b-mu"></td></tr>
+                <tr><th scope="row">Ratio uncertainty Var(ln r) = (&sigma;<sub>r</sub> &divide; E[r])&sup2;</th><td class="num" id="b-var"></td></tr>
+                <tr><th scope="row">Merger-world risk: p &middot; Var(ln r)</th><td class="num" id="b-vm"></td></tr>
+                <tr><th scope="row">No-merger risk: (1 &minus; p) &middot; &sigma;<sub>D</sub>&sup2;</th><td class="num" id="b-vn"></td></tr>
+                <tr><th scope="row">Deal-or-no-deal risk: p(1 &minus; p)(&mu;<sub>M</sub> &minus; &mu;<sub>N</sub>)&sup2;</th><td class="num" id="b-vd"></td></tr>
+                <tr><th scope="row">Total variance &sigma;&sup2;</th><td class="num" id="b-s2"></td></tr>
+                <tr><th scope="row">Raw tilt &kappa; &middot; &mu; &divide; (&gamma; &middot; &sigma;&sup2;)</th><td class="num" id="b-tilt"></td></tr>
+                <tr><th scope="row">Suggested TSLA weight w* (clipped to 0&ndash;100%)</th><td class="num" id="b-w"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section id="rebalance" aria-labelledby="reb-h">
+        <h2 id="reb-h">Rebalance calculator <span class="tag">optional &middot; stays in your browser</span></h2>
+        <p class="lede">Enter your own share counts to see your current dollar split and how many shares would move to reach the suggested split at the prices above. Nothing is saved or sent; the numbers disappear when you reload.</p>
+        <div class="row two narrow">
+          <label class="field">Your TSLA shares
+            <input type="number" id="reb-t" min="0" step="any" inputmode="decimal" placeholder="e.g. 100" autocomplete="off">
+          </label>
+          <label class="field">Your SPCX shares
+            <input type="number" id="reb-s" min="0" step="any" inputmode="decimal" placeholder="e.g. 100" autocomplete="off">
+          </label>
+        </div>
+        <div id="reb-out" class="reb-out" aria-live="polite"><p class="muted">Enter both share counts to see the result.</p></div>
+      </section>
+
+      <section id="reference" aria-labelledby="ref-h">
+        <h2 id="ref-h">The framework, for reference</h2>
+
+        <details open>
+          <summary>The equation</summary>
+          <ol class="eq">
+            <li><strong>Your edge</strong> &mdash; weight the two worlds by probability
+              <div class="formula">&mu; = p(H) &middot; ln(E[r] &divide; m) + (1 &minus; p(H)) &middot; (&Delta;<sub>near</sub> + h(H) &middot; &Delta;<sub>long</sub>)</div>
+              The first term is the merger world; the second is the no-merger world. m = P<sub>T</sub> &divide; P<sub>S</sub>.</li>
+            <li><strong>Merger world</strong> &mdash; after closing, both stocks are one, so the only relative gain is the exchange ratio against today&rsquo;s prices: ln(r &divide; m), plus any bargaining tilt. If the expected ratio is above the market ratio, TSLA gains; below it, SPCX. The calculator uses your E[r] directly.</li>
+            <li><strong>No-merger world</strong> &mdash; judge each business alone. Near-term effects (margins, deliveries, Starlink growth, launches, robotaxi, Optimus, Starship, index flows) arrive within almost any horizon. Long-term effects count only as far as h(H) says they play out in time.</li>
+            <li><strong>Risk</strong> &mdash; uncertainty in the relative return
+              <div class="formula">&sigma;&sup2; = p &middot; (&sigma;<sub>r</sub> &divide; E[r])&sup2; + (1 &minus; p) &middot; &sigma;<sub>D</sub>&sup2; + p(1 &minus; p) &middot; (&mu;<sub>M</sub> &minus; &mu;<sub>N</sub>)&sup2;</div>
+              The shared-Musk risk is left out because it can&rsquo;t be diversified away by splitting between the two.</li>
+            <li><strong>The allocation</strong>
+              <div class="formula">w* = clip<sub>[0,1]</sub>( w<sub>0</sub> + &kappa; &middot; &mu; &divide; (&gamma; &middot; &sigma;&sup2;) )</div>
+              w<sub>0</sub> is your neutral split (an even 50/50, or your current split). The tilt grows with your edge, shrinks with risk aversion and uncertainty, and is scaled by confidence: at &kappa; = 0 you hold the baseline.</li>
+            <li><strong>Review</strong> &mdash; re-estimate as news arrives: deal news, rulings, lockups, milestones.</li>
+          </ol>
+          <ul class="notes">
+            <li>Once a ratio is announced, Var(ln r) &rarr; 0 and p jumps, so w* can change sharply.</li>
+            <li>Low confidence (&kappa; small) keeps you near w<sub>0</sub> no matter how large &mu; looks, which guards against counting synergies the market already prices.</li>
+            <li>A small &sigma;<sub>D</sub>&sup2; makes the formula suggest big tilts. Treat that as a warning to lower &kappa;, not as an invitation.</li>
+            <li>Approximations: log returns, mean-variance utility, and a ratio assumed independent of post-close performance.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Decision-tree steps</summary>
+          <ol>
+            <li>Split 100% between TSLA and SPCX.</li>
+            <li>Set your horizon and risk tolerance: how much weight on near term vs long term?</li>
+            <li>Will they merge within your horizon? Estimate P(merger) and timing.</li>
+            <li><strong>Merger world:</strong> estimate the exchange ratio as a range, not one guess. What moves it: Musk owning more of SpaceX than of Tesla, committees, minority vote, litigation risk, anchors, market prices and IPO value, how much a deal is already priced in, regulators&rsquo; odds and timing. Then compare the expected ratio with the market ratio (TSLA &divide; SPCX price): above &rarr; tilt TSLA; about equal &rarr; ratio is a wash; below &rarr; tilt SPCX.</li>
+            <li><strong>No-merger world:</strong> value each business alone and ask which price assumes less than you do. Near term: auto margins, deliveries, Starlink growth, launches, robotaxi, Optimus, Starship, IPO lockups, index flows. Long term: market size and moat, capital intensity, unproven optionality, whether a failed deal hurt either one. Then ask whether the horizons agree: yes &rarr; tilt toward that stock; weight by your horizon.</li>
+            <li>Weight the two worlds: P &times; ratio edge + (1 &minus; P) &times; standalone edge.</li>
+            <li>Check that your assumptions agree: ratio beliefs and standalone values must both hold.</li>
+            <li>How confident are you? Low &rarr; small tilt from your baseline. High &rarr; larger tilt, but both ride on Musk.</li>
+            <li>Set review triggers (deal news, rulings, lockups, milestones) and re-estimate when news arrives.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>Four traps to avoid</summary>
+          <ul>
+            <li><strong>Counting synergies already priced in.</strong> If the market already assumes a benefit, it isn&rsquo;t an edge.</li>
+            <li><strong>Confusing a better company with a better stock.</strong> What matters is value relative to price, not which business you admire more.</li>
+            <li><strong>Expecting committees to grant a big ratio win.</strong> Independent directors, votes and courts shape merger terms.</li>
+            <li><strong>Treating two Musk companies as diversification.</strong> Both depend on the same person, so splitting between them doesn&rsquo;t remove that shared risk.</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Based on <a href="https://x.com/CernBasher/status/2131900425095774268" rel="noopener noreferrer">Cern Basher&rsquo;s explanation of the TSLA&ndash;SPCX split</a> (equation, decision tree and verbal walkthrough, December 2026). <strong>A thinking framework, not investment advice.</strong> Not affiliated with Cern Basher, Tesla, SpaceX or any broker. All calculations run in your browser.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
